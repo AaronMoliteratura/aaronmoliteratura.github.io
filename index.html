@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aaron Mondejar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --font-serif: 'Lora', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius: 12px;
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --bg-elevated: #171e2c;
+      --bg-soft: #1e2738;
+      --text: #eae6df;
+      --text-muted: #9aa4b5;
+      --border: #2a3447;
+      --accent: #d4a373;
+      --accent-hover: #e2b98e;
+      --danger: #e06c75;
+      --ok: #6bbf8a;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #faf8f5;
+      --bg-elevated: #ffffff;
+      --bg-soft: #f0ece4;
+      --text: #1c1c1c;
+      --text-muted: #5c5c5c;
+      --border: #e0dbd1;
+      --accent: #8c5a2b;
+      --accent-hover: #704620;
+      --danger: #c0392b;
+      --ok: #2e7d52;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    [data-theme="sepia"] {
+      --bg: #f4ecd8;
+      --bg-elevated: #fbf5e6;
+      --bg-soft: #e9dec2;
+      --text: #3b2f21;
+      --text-muted: #6f5d47;
+      --border: #d5c5a1;
+      --accent: #7f4f24;
+      --accent-hover: #623b1a;
+      --danger: #a93226;
+      --ok: #3a6b48;
+      --shadow: 0 10px 28px rgba(59, 47, 33, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); transition: background var(--transition), color var(--transition); }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0.9rem 1.25rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; cursor: pointer; }
+    .brand h1 { margin: 0; font-family: var(--font-serif); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; }
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      padding: 0.45rem 0.8rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-elevated); cursor: pointer; font-size: 0.84rem; font-weight: 500;
+      transition: background var(--transition), border-color var(--transition), transform 0.08s;
+    }
+    .btn:hover { background: var(--bg-soft); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); color: #14120f; border-color: transparent; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+    .btn-sm { padding: 0.32rem 0.6rem; font-size: 0.78rem; }
+
+    .theme-switch {
+      display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .theme-switch button {
+      border: none; background: var(--bg-elevated); padding: 0.35rem 0.55rem; cursor: pointer; font-size: 0.78rem;
+    }
+    .theme-switch button.active { background: var(--accent); color: #14120f; font-weight: 600; }
+
+    .cafecito-link { display: inline-flex; align-items: center; justify-content: center; }
+    .cafecito-img {
+      width: auto; max-width: 100%; border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    }
+
+    /* Continue reading banner */
+    .continue-banner {
+      max-width: 1200px; margin: 1rem auto 0; padding: 0 1.25rem;
+    }
+    .continue-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      padding: 0.75rem 1rem; border-radius: var(--radius);
+      background: var(--bg-elevated); border: 1px solid var(--border);
+    }
+    .continue-card span { font-size: 0.88rem; color: var(--text-muted); }
+    .continue-card strong { color: var(--text); font-family: var(--font-serif); }
+
+    /* Admin toolbar */
+    .admin-bar {
+      max-width: 1200px; margin: 0.9rem auto 0; padding: 0 1.25rem;
+    }
+    .admin-bar-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;
+      padding: 0.7rem 1rem; border-radius: var(--radius);
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg-elevated));
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+    }
+    .admin-bar-info { font-size: 0.82rem; }
+    .admin-bar-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+    /* Controls & Filters */
+    .controls {
+      max-width: 1200px; margin: 1.25rem auto 0; padding: 0 1.25rem;
+      display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .search-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    .search-input {
+      flex: 1; min-width: 220px; padding: 0.6rem 0.9rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-elevated); font-size: 0.92rem;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .filter-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-right: 0.25rem; }
+    .chip {
+      padding: 0.35rem 0.78rem; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-elevated); font-size: 0.82rem; cursor: pointer; transition: all var(--transition);
+    }
+    .chip:hover { background: var(--bg-soft); }
+    .chip.active { background: var(--accent); color: #14120f; border-color: transparent; font-weight: 600; }
+
+    /* Grid */
+    main { max-width: 1200px; margin: 1.5rem auto 3rem; padding: 0 1.25rem; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem;
+    }
+    .card {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column; transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .cover {
+      aspect-ratio: 2 / 3; width: 100%; object-fit: cover; display: block;
+      background: var(--bg-soft);
+    }
+    .cover-placeholder {
+      aspect-ratio: 2 / 3; width: 100%; padding: 1.5rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(155deg, #1b2436 0%, #0e131d 100%);
+      color: #eae6df; border-bottom: 1px solid var(--border);
+    }
+    [data-theme="light"] .cover-placeholder { background: linear-gradient(155deg, #e8dfd1 0%, #d4c4ac 100%); color: #2b2218; }
+    [data-theme="sepia"] .cover-placeholder { background: linear-gradient(155deg, #e2d3b3 0%, #c9b48d 100%); color: #2f2317; }
+    .cover-placeholder .ph-cat { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }
+    .cover-placeholder .ph-title { font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.25; font-weight: 600; }
+    .cover-placeholder .ph-author { font-size: 0.78rem; opacity: 0.75; }
+
+    .card-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; font-size: 0.74rem; color: var(--text-muted); }
+    .tag {
+      padding: 0.15rem 0.5rem; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--border);
+      font-size: 0.72rem; color: var(--text-muted);
+    }
+    .tag.archived { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+    .tag.draft { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 1.12rem; line-height: 1.3; cursor: pointer; }
+    .card-desc { margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .stars-inline { font-size: 0.82rem; color: var(--accent); }
+    .card-footer {
+      margin-top: auto; padding-top: 0.65rem; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; justify-content: space-between;
+    }
+
+    /* Character Cards */
+    .char-card { padding: 1.15rem; gap: 0.75rem; }
+    .char-head { display: flex; gap: 0.85rem; align-items: center; }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      border: 2px solid var(--border); background: var(--bg-soft);
+      display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 1.3rem; font-weight: 600;
+    }
+    .char-bio { font-family: var(--font-serif); font-size: 0.92rem; line-height: 1.55; color: var(--text); }
+    .char-links { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+    /* Empty state */
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;
+      border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1200px; margin: 0 auto 2.5rem; padding: 1.5rem 1.25rem 0;
+      border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; color: var(--text-muted);
+    }
+
+    /* Modals & Reader */
+    .overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(5, 8, 14, 0.72); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto;
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.35rem; box-shadow: var(--shadow);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+    .modal-header h2 { margin: 0; font-family: var(--font-serif); font-size: 1.3rem; }
+    .form-grid { display: grid; gap: 0.8rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; color: var(--text-muted); }
+    input[type="text"], input[type="email"], input[type="password"], input[type="url"], select, textarea {
+      width: 100%; padding: 0.55rem 0.7rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.9rem;
+    }
+    textarea { min-height: 140px; resize: vertical; line-height: 1.5; font-family: var(--font-serif); }
+    .img-preview { max-height: 120px; border-radius: 8px; border: 1px solid var(--border); margin-top: 0.35rem; object-fit: cover; }
+    .checkbox-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .checkbox-pill {
+      display: inline-flex; flex-direction: row; align-items: center; gap: 0.35rem;
+      padding: 0.3rem 0.65rem; border-radius: 999px; border: 1px solid var(--border); background: var(--bg);
+      font-size: 0.8rem; color: var(--text); cursor: pointer;
+    }
+
+    /* Immersive Reader */
+    .reader-overlay {
+      position: fixed; inset: 0; z-index: 120; background: var(--bg);
+      display: none; flex-direction: column;
+    }
+    .reader-overlay.open { display: flex; }
+    .progress-track { height: 3px; background: var(--bg-soft); width: 100%; flex-shrink: 0; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.08s linear; }
+    .reader-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      padding: 0.65rem 1.15rem; border-bottom: 1px solid var(--border); background: var(--bg-elevated); flex-shrink: 0;
+    }
+    .reader-scroll { flex: 1; overflow-y: auto; padding: 2rem 1.25rem 4rem; }
+    .reader-article { max-width: 68ch; margin: 0 auto; font-family: var(--font-serif); }
+    .reader-article h2 { font-size: 2rem; line-height: 1.2; margin: 0.25rem 0 0.5rem; }
+    .reader-meta { font-family: var(--font-sans); font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+    .reader-body p { margin: 0 0 1.2em; line-height: 1.68; white-space: pre-wrap; }
+    .chapter-nav {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+      margin: 2rem 0 1rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-family: var(--font-sans);
+    }
+    .rating-box {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+      padding: 0.9rem 1rem; border-radius: var(--radius); background: var(--bg-elevated);
+      border: 1px solid var(--border); margin: 1.5rem 0; font-family: var(--font-sans);
+    }
+    .star-btn {
+      background: none; border: none; font-size: 1.35rem; cursor: pointer; color: var(--border); padding: 0 2px;
+    }
+    .star-btn.filled { color: var(--accent); }
+    .toast {
+      position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 200;
+      padding: 0.7rem 1rem; border-radius: 10px; background: var(--bg-elevated);
+      border: 1px solid var(--accent); color: var(--text); box-shadow: var(--shadow);
+      font-size: 0.86rem; display: none;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHome" title="Volver al inicio">
+        <h1>Aaron Mondejar</h1>
+      </div>
+      <div class="header-actions">
+        <div class="theme-switch" role="group" aria-label="Modo de visión">
+          <button data-theme-btn="dark" title="Modo oscuro">Oscuro</button>
+          <button data-theme-btn="light" title="Modo claro">Claro</button>
+          <button data-theme-btn="sepia" title="Modo sepia">Sepia</button>
+        </div>
+        <button class="btn btn-primary btn-sm" id="openDonateBtn">Apoyar el proyecto</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="continue-banner hidden" id="continueBanner">
+    <div class="continue-card">
+      <div>
+        <span>Continuar leyendo: </span>
+        <strong id="continueTitle"></strong>
+      </div>
+      <div style="display:flex;gap:0.4rem;">
+        <button class="btn btn-primary btn-sm" id="continueResumeBtn">Retomar</button>
+        <button class="btn btn-sm" id="continueCloseBtn" title="Cerrar">✕</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="admin-bar hidden" id="adminBar">
+    <div class="admin-bar-inner">
+      <div class="admin-bar-info">
+        Modo Admin activo: <strong id="adminEmailLabel"></strong>
+      </div>
+      <div class="admin-bar-actions">
+        <button class="btn btn-primary btn-sm" id="newWorkBtn">+ Nueva obra / texto</button>
+        <button class="btn btn-sm" id="newCharBtn">+ Nuevo personaje</button>
+        <button class="btn btn-sm" id="pushLocalBtn">Subir borrador local a Supabase</button>
+        <button class="btn btn-sm" id="exportJsonBtn">Exportar JSON</button>
+        <label class="btn btn-sm" style="margin:0;cursor:pointer;">
+          Importar JSON
+          <input type="file" id="importJsonInput" accept="application/json" hidden />
+        </label>
+        <button class="btn btn-danger btn-sm" id="adminLogoutBtn">Salir</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="search-row">
+      <input type="text" class="search-input" id="searchInput" placeholder="Buscar por título, contenido, personaje o etiqueta..." />
+      <button class="btn btn-sm" id="clearFiltersBtn">Limpiar filtros</button>
+    </div>
+    <div class="filter-group" id="catFilters">
+      <span class="filter-label">Categoría:</span>
+      <button class="chip active" data-cat="Todos">Todos</button>
+      <button class="chip" data-cat="Microcuento">Microcuento</button>
+      <button class="chip" data-cat="Cuento">Cuento</button>
+      <button class="chip" data-cat="Novela">Novela</button>
+      <button class="chip" data-cat="Personajes">Personajes</button>
+    </div>
+    <div class="filter-group" id="genreFilters">
+      <span class="filter-label">Género:</span>
+      <button class="chip active" data-genre="Todos">Todos</button>
+      <button class="chip" data-genre="Policial">Policial</button>
+      <button class="chip" data-genre="Teatro">Teatro</button>
+      <button class="chip" data-genre="Humor">Humor</button>
+      <button class="chip" data-genre="Romance">Romance</button>
+      <button class="chip" data-genre="Archivados">Archivados</button>
+    </div>
+  </section>
+
+  <main>
+    <div class="grid" id="catalogGrid"></div>
+  </main>
+
+  <footer>
+    <span>© <span id="yearSpan"></span> Aaron Mondejar</span>
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+      <a href="archivo_literario.html" style="color:var(--text-muted);font-size:0.82rem;">Archivo literario</a>
+      <span id="footerCafecitoSlot"></span>
+      <button class="btn btn-sm" id="footerDonateBtn">Otras formas de apoyar</button>
+      <button class="btn btn-sm" id="adminOpenBtn">🔒 Admin</button>
+    </div>
+  </footer>
+
+  <!-- Reader Overlay -->
+  <div class="reader-overlay" id="readerOverlay" role="dialog" aria-modal="true">
+    <div class="progress-track"><div class="progress-bar" id="readProgress"></div></div>
+    <div class="reader-topbar">
+      <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="closeReaderBtn">← Volver</button>
+        <button class="btn btn-sm" id="fontDecBtn">A-</button>
+        <button class="btn btn-sm" id="fontIncBtn">A+</button>
+        <div class="theme-switch">
+          <button data-theme-btn="dark">Oscuro</button>
+          <button data-theme-btn="light">Claro</button>
+          <button data-theme-btn="sepia">Sepia</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="copyLinkBtn">Copiar enlace</button>
+        <button class="btn btn-sm" id="exportMdBtn">Exportar .md</button>
+        <button class="btn btn-sm" id="exportHtmlBtn">Exportar .html</button>
+      </div>
+    </div>
+    <div class="reader-scroll" id="readerScroll">
+      <article class="reader-article" id="readerArticle"></article>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="overlay" id="loginOverlay">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h2>Acceso Administrador</h2>
+        <button class="btn btn-sm" data-close="loginOverlay">✕</button>
+      </div>
+      <form id="loginForm" class="form-grid">
+        <label>Correo electrónico
+          <input type="email" id="loginEmail" required placeholder="tu-correo@ejemplo.com" />
+        </label>
+        <label>Contraseña
+          <div style="display:flex;gap:0.4rem;">
+            <input type="password" id="loginPassword" required placeholder="••••••••" />
+            <button type="button" class="btn btn-sm" id="togglePwdBtn">Ver</button>
+          </div>
+        </label>
+        <button type="submit" class="btn btn-primary">Ingresar</button>
+        <p style="font-size:0.76rem;color:var(--text-muted);margin:0;">
+          Usa Supabase Auth. Si todavía no creaste el usuario en Supabase, podés ingresar con el respaldo local configurado en <code>APP_CONFIG</code>.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Work Modal -->
+  <div class="overlay" id="workOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="workModalTitle">Nueva obra / texto</h2>
+        <button class="btn btn-sm" data-close="workOverlay">✕</button>
+      </div>
+      <form id="workForm" class="form-grid">
+        <input type="hidden" id="workId" />
+        <label>Título
+          <input type="text" id="workTitle" required />
+        </label>
+        <div class="form-row">
+          <label>Categoría
+            <select id="workCategory">
+              <option value="Microcuento">Microcuento</option>
+              <option value="Cuento">Cuento</option>
+              <option value="Novela">Novela</option>
+            </select>
+          </label>
+          <label>Género / Subcategoría
+            <select id="workGenre">
+              <option value="Policial">Policial</option>
+              <option value="Teatro">Teatro</option>
+              <option value="Humor">Humor</option>
+              <option value="Romance">Romance</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Estado
+            <select id="workStatus">
+              <option value="Publicado">Publicado</option>
+              <option value="En curso">En curso</option>
+              <option value="Borrador">Borrador</option>
+            </select>
+          </label>
+          <label>Archivado
+            <select id="workArchived">
+              <option value="false">No (visible en catálogo)</option>
+              <option value="true">Sí (solo en Archivados)</option>
+            </select>
+          </label>
+        </div>
+        <label>Sinopsis / Resumen
+          <textarea id="workSynopsis" style="min-height:70px;"></textarea>
+        </label>
+        <label id="workContentWrap">Texto completo (para Microcuento o Cuento)
+          <textarea id="workContent" placeholder="Pegá tu texto desde Google Docs aquí; se respetan los saltos de párrafo."></textarea>
+        </label>
+        <label>Portada (URL o archivo local comprimido)
+          <input type="url" id="workCoverUrl" placeholder="https://..." />
+          <input type="file" id="workCoverFile" accept="image/*" />
+          <img id="workCoverPreview" class="img-preview hidden" alt="Vista previa portada" />
+        </label>
+        <div class="form-grid" style="gap:0.35rem;">
+          <span style="font-size:0.82rem;color:var(--text-muted);">Personajes vinculados</span>
+          <div class="checkbox-list" id="workCharChecks"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+          <button type="button" class="btn" data-close="workOverlay">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar obra</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Chapter Modal -->
+  <div class="overlay" id="chapterOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="chapterModalTitle">Nuevo capítulo</h2>
+        <button class="btn btn-sm" data-close="chapterOverlay">✕</button>
+      </div>
+      <form id="chapterForm" class="form-grid">
+        <input type="hidden" id="chapterWorkId" />
+        <input type="hidden" id="chapterId" />
+        <label>Título del capítulo
+          <input type="text" id="chapterTitle" required />
+        </label>
+        <label>Estado
+          <select id="chapterStatus">
+            <option value="Publicado">Publicado</option>
+            <option value="Borrador">Borrador</option>
+          </select>
+        </label>
+        <label>Notas / sinopsis breve
+          <input type="text" id="chapterNotes" />
+        </label>
+        <label>Cuerpo del capítulo
+          <textarea id="chapterBody" required style="min-height:220px;"></textarea>
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+          <button type="button" class="btn" data-close="chapterOverlay">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar capítulo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Character Modal -->
+  <div class="overlay" id="charOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="charModalTitle">Nuevo personaje</h2>
+        <button class="btn btn-sm" data-close="charOverlay">✕</button>
+      </div>
+      <form id="charForm" class="form-grid">
+        <input type="hidden" id="charId" />
+        <label>Nombre
+          <input type="text" id="charName" required />
+        </label>
+        <div class="form-row">
+          <label>Rol
+            <input type="text" id="charRole" placeholder="Ej. Detective, Antagonista" />
+          </label>
+          <label>Obra principal
+            <input type="text" id="charWorkTitle" />
+          </label>
+        </div>
+        <label>Perfil breve
+          <input type="text" id="charSummary" />
+        </label>
+        <label>Biografía / dossier completo
+          <textarea id="charBio"></textarea>
+        </label>
+        <label>Foto de perfil (URL o archivo local comprimido)
+          <input type="url" id="charAvatarUrl" placeholder="https://..." />
+          <input type="file" id="charAvatarFile" accept="image/*" />
+          <img id="charAvatarPreview" class="img-preview hidden" alt="Vista previa retrato" style="width:96px;height:96px;border-radius:50%;" />
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+          <button type="button" class="btn" data-close="charOverlay">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar personaje</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Donate Modal -->
+  <div class="overlay" id="donateOverlay">
+    <div class="modal" style="max-width:440px;text-align:center;">
+      <div class="modal-header">
+        <h2>Apoyar el proyecto</h2>
+        <button class="btn btn-sm" data-close="donateOverlay">✕</button>
+      </div>
+      <p style="font-family:var(--font-serif);line-height:1.55;color:var(--text-muted);">
+        Gracias por leer y acompañar <strong>Aaron Mondejar</strong>. Si disfrutaste alguno de los relatos, podés invitarme un café para seguir escribiendo y publicando.
+      </p>
+      <div id="donateLinksContainer" style="display:flex;flex-direction:column;gap:0.65rem;margin-top:1rem;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const APP_CONFIG = {
+      SUPABASE_URL: "https://nkdkcozcrguxvnabgxzk.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable__8nR3-Ki60TrnZbDavFTVw_h1fV-jgg",
+      STORAGE_BUCKET: "media",
+      CAFECITO_URL: "https://cafecito.app/aaronmoliteratura",
+      ADMIN_EMAIL: "admin@aaronmondejar.com",
+      ADMIN_PASSWORD: "aaron2026",
+      DONATE_LINKS: [
+        { type: "cafecito", label: "Invitame un café en cafecito.app", url: "https://cafecito.app/aaronmoliteratura" },
+        { label: "Mercado Pago", url: "https://link.mercadopago.com.ar/tu-usuario" },
+        { label: "PayPal", url: "https://paypal.me/tu-usuario" }
+      ]
+    };
+
+    const LS_KEYS = {
+      DATA: "am_ebooks_data_v1",
+      THEME: "am_ebooks_theme",
+      FONT: "am_ebooks_font_size",
+      CONTINUE: "am_ebooks_continue",
+      VOTES: "am_ebooks_user_votes"
+    };
+
+    const SAMPLE_DATA = {
+      characters: [
+        {
+          id: "char-elias",
+          name: "Inspector Elías Navarro",
+          role: "Protagonista / Detective",
+          work_title: "Cenizas sobre el muelle",
+          summary: "Metódico, observador y marcado por una investigación inconclusa en la costa.",
+          bio: "Lleva quince años recorriendo muelles y archivos húmedos. No confía en las confesiones rápidas ni en los sobres sin sello. Guarda un cuaderno negro donde anota únicamente contradicciones.",
+          avatar_url: ""
+        },
+        {
+          id: "char-clara",
+          name: "Clara Domínguez",
+          role: "Testigo clave / Archivista",
+          work_title: "Cenizas sobre el muelle",
+          summary: "Silenciosa y precisa, conoce cada expediente olvidado del puerto.",
+          bio: "Trabaja en el archivo municipal desde los veinte años. Recuerda fechas con exactitud quirúrgica y sospecha que el incendio del depósito no fue accidental.",
+          avatar_url: ""
+        }
+      ],
+      works: [
+        {
+          id: "work-micro-1",
+          title: "La llave bajo el felpudo",
+          category: "Microcuento",
+          genre: "Policial",
+          synopsis: "Una coartada perfecta que falla por un detalle cotidiano.",
+          content: "El comisario revisó la cerradura dos veces antes de mirar el felpudo. Nadie había forzado la puerta, y la ventana del patio seguía trabada por dentro con un clavo oxidado.\n\n—Él siempre dejaba la copia ahí —murmuró la vecina.\n\nEl comisario levantó la alfombra. El polvo formaba un rectángulo limpio, intacto desde hacía semanas. Lo único que faltaba era el miedo en los ojos de quien conocía el escondite.",
+          cover_url: "",
+          status: "Publicado",
+          archived: false,
+          character_ids: ["char-elias"],
+          chapters: [],
+          rating_sum: 9,
+          rating_count: 2
+        },
+        {
+          id: "work-cuento-1",
+          title: "Manual para perder el colectivo",
+          category: "Cuento",
+          genre: "Humor",
+          synopsis: "Un tratado breve sobre la sincronización exacta de las derrotas urbanas.",
+          content: "No hace falta talento para perder el colectivo; alcanza con atarse los cordones frente al espejo y dudar tres segundos sobre si llevar campera.\n\nApenas pisás la esquina, el motor aparece en la cuadra siguiente con esa elegancia cruel de los vehículos vacíos. Uno corre como si disputara una final olímpica, y el chofer frena justo cuando ya no importa, solo para mirar cómo la parada se queda en silencio.",
+          cover_url: "",
+          status: "Publicado",
+          archived: false,
+          character_ids: [],
+          chapters: [],
+          rating_sum: 4,
+          rating_count: 1
+        },
+        {
+          id: "work-novela-1",
+          title: "Cenizas sobre el muelle",
+          category: "Novela",
+          genre: "Policial",
+          synopsis: "Un incendio en el antiguo depósito portuario destapa una red de documentos alterados.",
+          content: "",
+          cover_url: "",
+          status: "En curso",
+          archived: false,
+          character_ids: ["char-elias", "char-clara"],
+          rating_sum: 5,
+          rating_count: 1,
+          chapters: [
+            {
+              id: "chap-1",
+              title: "El humo frío",
+              status: "Publicado",
+              notes: "Navarro llega al muelle al amanecer.",
+              body: "Cuando el inspector Elías Navarro bajó del auto, la niebla todavía se mezclaba con el olor a madera mojada y carbón.\n\nEl depósito tres había ardido sin llamas altas, como si alguien hubiera elegido con cuidado qué papeles debían desaparecer antes de que saliera el sol."
+            },
+            {
+              id: "chap-2",
+              title: "El índice perdido",
+              status: "Publicado",
+              notes: "Encuentro con Clara en el archivo.",
+              body: "Clara Domínguez apoyó la carpeta gris sobre el escritorio sin levantar la vista.\n\n—Falta el folio catorce —dijo—. Y nadie pide el folio catorce desde hace diez años.\n\nNavarro anotó el número en su cuaderno negro. Afuera, la lluvia empezaba a borrar las huellas del puerto."
+            }
+          ]
+        },
+        {
+          id: "work-arch-1",
+          title: "Boceto de la lluvia (2023)",
+          category: "Microcuento",
+          genre: "Romance",
+          synopsis: "Texto antiguo conservado fuera del catálogo principal.",
+          content: "Nos encontramos bajo el toldo verde de la esquina esperando que amainara. Cuando paró de llover, ninguno de los dos quiso caminar primero.",
+          cover_url: "",
+          status: "Publicado",
+          archived: true,
+          character_ids: [],
+          chapters: [],
+          rating_sum: 0,
+          rating_count: 0
+        }
+      ]
+    };
+
+    const sb = (window.supabase && APP_CONFIG.SUPABASE_URL && APP_CONFIG.SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_ANON_KEY)
+      : null;
+
+    let state = {
+      works: [],
+      characters: [],
+      cat: "Todos",
+      genre: "Todos",
+      search: "",
+      isAdmin: false,
+      adminEmail: "",
+      isLocalAdmin: false,
+      synced: false,
+      fontSize: Number(localStorage.getItem(LS_KEYS.FONT)) || 18,
+      activeWorkId: null,
+      activeChapterId: null,
+      pendingCoverData: null,
+      pendingAvatarData: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getCafecitoButtonHtml(heightPx = 38) {
+      const safeHeight = Number(heightPx) || 38;
+      return `<a class="cafecito-link" href="${escapeHtml(APP_CONFIG.CAFECITO_URL)}" rel="noopener noreferrer" target="_blank"><img class="cafecito-img" style="height:${safeHeight}px;" srcset="https://cdn.cafecito.app/imgs/buttons/button_4.png 1x, https://cdn.cafecito.app/imgs/buttons/button_4_2x.png 2x, https://cdn.cafecito.app/imgs/buttons/button_4_3.75x.png 3.75x" src="https://cdn.cafecito.app/imgs/buttons/button_4.png" alt="Invitame un café en cafecito.app" /></a>`;
+    }
+
+    function renderFooterCafecito() {
+      const slot = $("footerCafecitoSlot");
+      if (slot) slot.innerHTML = getCafecitoButtonHtml(34);
+    }
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(LS_KEYS.THEME, theme);
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.themeBtn === theme);
+      });
+    }
+
+    function wordCount(text) {
+      return (text || "").trim().split(/\s+/).filter(Boolean).length;
+    }
+
+    function readingMinutes(text) {
+      return Math.max(1, Math.round(wordCount(text) / 200));
+    }
+
+    function getWorkTotalText(work) {
+      if (work.category === "Novela") {
+        const chaps = (work.chapters || []).filter(c => state.isAdmin || c.status !== "Borrador");
+        return chaps.map(c => c.body || "").join("\n\n");
+      }
+      return work.content || "";
+    }
+
+    function getUserVotes() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.VOTES) || "{}"); } catch { return {}; }
+    }
+
+    function setUserVote(workId, stars) {
+      const votes = getUserVotes();
+      votes[workId] = stars;
+      localStorage.setItem(LS_KEYS.VOTES, JSON.stringify(votes));
+    }
+
+    function saveLocal() {
+      localStorage.setItem(LS_KEYS.DATA, JSON.stringify({ works: state.works, characters: state.characters }));
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LS_KEYS.DATA);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.works = parsed.works || [];
+          state.characters = parsed.characters || [];
+          return;
+        }
+      } catch {}
+      state.works = structuredClone(SAMPLE_DATA.works);
+      state.characters = structuredClone(SAMPLE_DATA.characters);
+      saveLocal();
+    }
+
+    function updateSyncBadge() {}
+
+    async function loadData() {
+      loadLocal();
+      if (sb) {
+        try {
+          const [{ data: wData, error: wErr }, { data: cData, error: cErr }] = await Promise.all([
+            sb.from("works").select("*").order("created_at", { ascending: false }),
+            sb.from("characters").select("*").order("created_at", { ascending: false })
+          ]);
+          if (!wErr && !cErr && (wData.length || cData.length)) {
+            state.works = wData.map(normalizeWork);
+            state.characters = cData;
+            state.synced = true;
+            saveLocal();
+          }
+        } catch (err) {
+          console.warn("Usando datos locales:", err);
+        }
+      }
+      updateSyncBadge();
+      render();
+      renderContinueBanner();
+      handleDeepLink();
+    }
+
+    function normalizeWork(w) {
+      return {
+        ...w,
+        character_ids: Array.isArray(w.character_ids) ? w.character_ids : [],
+        chapters: Array.isArray(w.chapters) ? w.chapters : [],
+        rating_sum: Number(w.rating_sum || 0),
+        rating_count: Number(w.rating_count || 0),
+        archived: Boolean(w.archived)
+      };
+    }
+
+    async function compressImage(file, maxWidth) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/webp", 0.82);
+            canvas.toBlob(blob => resolve({ blob, dataUrl }), "image/webp", 0.82);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadMediaIfPossible(blob, dataUrl, folder) {
+      if (sb && state.isAdmin && !state.isLocalAdmin && blob) {
+        try {
+          const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+          const { error } = await sb.storage.from(APP_CONFIG.STORAGE_BUCKET).upload(path, blob, {
+            contentType: "image/webp",
+            upsert: false
+          });
+          if (!error) {
+            const { data } = sb.storage.from(APP_CONFIG.STORAGE_BUCKET).getPublicUrl(path);
+            if (data?.publicUrl) return data.publicUrl;
+          }
+        } catch (err) {
+          console.warn("Fallback a Base64:", err);
+        }
+      }
+      return dataUrl;
+    }
+
+    function initials(name) {
+      return (name || "?").split(/\s+/).slice(0, 2).map(s => s[0] || "").join("").toUpperCase();
+    }
+
+    function render() {
+      const grid = $("catalogGrid");
+      const q = state.search.trim().toLowerCase();
+
+      if (state.cat === "Personajes") {
+        const chars = state.characters.filter(c => {
+          if (!q) return true;
+          return [c.name, c.role, c.work_title, c.summary, c.bio].join(" ").toLowerCase().includes(q);
+        });
+        if (!chars.length) {
+          grid.innerHTML = `<div class="empty">No se encontraron personajes.</div>`;
+          return;
+        }
+        grid.innerHTML = chars.map(c => {
+          const linkedWorks = state.works.filter(w => (w.character_ids || []).includes(c.id));
+          return `
+            <article class="card char-card" id="card-${escapeHtml(c.id)}">
+              <div class="char-head">
+                ${c.avatar_url
+                  ? `<img class="avatar" src="${escapeHtml(c.avatar_url)}" alt="${escapeHtml(c.name)}" />`
+                  : `<div class="avatar">${escapeHtml(initials(c.name))}</div>`}
+                <div>
+                  <h3 class="card-title" style="cursor:default;">${escapeHtml(c.name)}</h3>
+                  <div class="meta-row">${escapeHtml(c.role || "Personaje")} ${c.work_title ? `· ${escapeHtml(c.work_title)}` : ""}</div>
+                </div>
+              </div>
+              <p class="card-desc" style="-webkit-line-clamp:unset;">${escapeHtml(c.summary || "")}</p>
+              ${c.bio ? `<details><summary style="cursor:pointer;font-size:0.82rem;color:var(--accent);">Ver ficha completa</summary><p class="char-bio" style="margin-top:0.5rem;">${escapeHtml(c.bio)}</p></details>` : ""}
+              ${linkedWorks.length ? `<div class="char-links">${linkedWorks.map(w => `<button class="chip" data-open-work="${escapeHtml(w.id)}">${escapeHtml(w.title)}</button>`).join("")}</div>` : ""}
+              ${state.isAdmin ? `
+                <div class="card-footer">
+                  <div style="display:flex;gap:0.35rem;">
+                    <button class="btn btn-sm" data-edit-char="${escapeHtml(c.id)}">Editar</button>
+                    <button class="btn btn-danger btn-sm" data-del-char="${escapeHtml(c.id)}">Eliminar</button>
+                  </div>
+                </div>` : ""}
+            </article>`;
+        }).join("");
+        bindGridEvents();
+        return;
+      }
+
+      const items = state.works.filter(w => {
+        if (state.genre === "Archivados") {
+          if (!w.archived) return false;
+        } else {
+          if (w.archived) return false;
+          if (state.genre !== "Todos" && w.genre !== state.genre) return false;
+        }
+        if (state.cat !== "Todos" && w.category !== state.cat) return false;
+        if (!q) return true;
+        const charNames = (w.character_ids || []).map(id => (state.characters.find(c => c.id === id) || {}).name || "").join(" ");
+        const bodyText = getWorkTotalText(w);
+        return [w.title, w.synopsis, w.genre, w.category, charNames, bodyText].join(" ").toLowerCase().includes(q);
+      });
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty">No hay obras que coincidan con tu búsqueda o filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(w => {
+        const mins = readingMinutes(getWorkTotalText(w));
+        const avg = w.rating_count ? (w.rating_sum / w.rating_count).toFixed(1) : "—";
+        const chapCount = (w.chapters || []).filter(c => state.isAdmin || c.status !== "Borrador").length;
+        return `
+          <article class="card">
+            ${w.cover_url
+              ? `<img class="cover" src="${escapeHtml(w.cover_url)}" alt="${escapeHtml(w.title)}" data-open-work="${escapeHtml(w.id)}" style="cursor:pointer;" />`
+              : `<div class="cover-placeholder" data-open-work="${escapeHtml(w.id)}" style="cursor:pointer;">
+                  <span class="ph-cat">${escapeHtml(w.category)} · ${escapeHtml(w.genre)}</span>
+                  <span class="ph-title">${escapeHtml(w.title)}</span>
+                  <span class="ph-author">Aaron Mondejar</span>
+                </div>`}
+            <div class="card-body">
+              <div class="meta-row">
+                <span class="tag">${escapeHtml(w.category)}</span>
+                <span class="tag">${escapeHtml(w.genre)}</span>
+                ${w.archived ? `<span class="tag archived">Archivado</span>` : ""}
+                ${w.status === "Borrador" ? `<span class="tag draft">Borrador</span>` : ""}
+              </div>
+              <h3 class="card-title" data-open-work="${escapeHtml(w.id)}">${escapeHtml(w.title)}</h3>
+              <p class="card-desc">${escapeHtml(w.synopsis || "")}</p>
+              <div class="meta-row">
+                <span>Lectura de ${mins} min</span>
+                ${w.category === "Novela" ? `· <span>${chapCount} cap.</span>` : ""}
+                · <span class="stars-inline">★ ${avg} (${w.rating_count || 0})</span>
+              </div>
+              <div class="card-footer">
+                <button class="btn btn-primary btn-sm" data-open-work="${escapeHtml(w.id)}">Leer</button>
+                ${state.isAdmin ? `
+                  <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+                    ${w.category === "Novela" ? `<button class="btn btn-sm" data-add-chap="${escapeHtml(w.id)}">+ Cap.</button>` : ""}
+                    <button class="btn btn-sm" data-edit-work="${escapeHtml(w.id)}">Editar</button>
+                    <button class="btn btn-sm" data-toggle-arch="${escapeHtml(w.id)}">${w.archived ? "Restaurar" : "Archivar"}</button>
+                    <button class="btn btn-danger btn-sm" data-del-work="${escapeHtml(w.id)}">✕</button>
+                  </div>` : ""}
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      bindGridEvents();
+    }
+
+    function bindGridEvents() {
+      document.querySelectorAll("[data-open-work]").forEach(el => {
+        el.onclick = () => openReader(el.dataset.openWork);
+      });
+      document.querySelectorAll("[data-edit-work]").forEach(el => {
+        el.onclick = () => openWorkModal(el.dataset.editWork);
+      });
+      document.querySelectorAll("[data-add-chap]").forEach(el => {
+        el.onclick = () => openChapterModal(el.dataset.addChap);
+      });
+      document.querySelectorAll("[data-toggle-arch]").forEach(el => {
+        el.onclick = () => toggleArchiveWork(el.dataset.toggleArch);
+      });
+      document.querySelectorAll("[data-del-work]").forEach(el => {
+        el.onclick = () => deleteWork(el.dataset.delWork);
+      });
+      document.querySelectorAll("[data-edit-char]").forEach(el => {
+        el.onclick = () => openCharModal(el.dataset.editChar);
+      });
+      document.querySelectorAll("[data-del-char]").forEach(el => {
+        el.onclick = () => deleteChar(el.dataset.delChar);
+      });
+    }
+
+    function saveContinue(work, chapterId) {
+      const chap = chapterId ? (work.chapters || []).find(c => c.id === chapterId) : null;
+      localStorage.setItem(LS_KEYS.CONTINUE, JSON.stringify({
+        workId: work.id,
+        title: work.title,
+        chapterId: chapterId || null,
+        chapterTitle: chap ? chap.title : null
+      }));
+      renderContinueBanner();
+    }
+
+    function renderContinueBanner() {
+      try {
+        const raw = localStorage.getItem(LS_KEYS.CONTINUE);
+        if (!raw) { $("continueBanner").classList.add("hidden"); return; }
+        const data = JSON.parse(raw);
+        if (!state.works.some(w => w.id === data.workId)) {
+          $("continueBanner").classList.add("hidden"); return;
+        }
+        $("continueTitle").textContent = data.chapterTitle ? `${data.title} — ${data.chapterTitle}` : data.title;
+        $("continueBanner").classList.remove("hidden");
+        $("continueResumeBtn").onclick = () => openReader(data.workId, data.chapterId);
+      } catch {
+        $("continueBanner").classList.add("hidden");
+      }
+    }
+
+    function openReader(workId, chapterId = null) {
+      const work = state.works.find(w => w.id === workId);
+      if (!work) return;
+      state.activeWorkId = work.id;
+
+      const visibleChaps = (work.chapters || []).filter(c => state.isAdmin || c.status !== "Borrador");
+      let activeChap = null;
+      if (work.category === "Novela" && visibleChaps.length) {
+        activeChap = visibleChaps.find(c => c.id === chapterId) || visibleChaps[0];
+        state.activeChapterId = activeChap.id;
+      } else {
+        state.activeChapterId = null;
+      }
+
+      saveContinue(work, state.activeChapterId);
+      const hash = state.activeChapterId
+        ? `#work=${encodeURIComponent(work.id)}&chapter=${encodeURIComponent(state.activeChapterId)}`
+        : `#work=${encodeURIComponent(work.id)}`;
+      history.replaceState(null, "", hash);
+
+      const textBody = work.category === "Novela"
+        ? (activeChap ? activeChap.body : "Esta novela todavía no tiene capítulos publicados.")
+        : (work.content || "");
+      const mins = readingMinutes(textBody);
+      const linkedChars = (work.character_ids || []).map(id => state.characters.find(c => c.id === id)).filter(Boolean);
+      const userVote = getUserVotes()[work.id] || 0;
+      const avg = work.rating_count ? (work.rating_sum / work.rating_count).toFixed(1) : "Sin votos";
+
+      let chapControlsHtml = "";
+      if (work.category === "Novela" && visibleChaps.length) {
+        const idx = visibleChaps.findIndex(c => c.id === activeChap.id);
+        const prev = idx > 0 ? visibleChaps[idx - 1] : null;
+        const next = idx < visibleChaps.length - 1 ? visibleChaps[idx + 1] : null;
+        chapControlsHtml = `
+          <div class="meta-row" style="margin-bottom:1rem;font-family:var(--font-sans);">
+            <select id="chapSelect" style="width:auto;max-width:100%;">
+              ${visibleChaps.map((c, i) => `<option value="${escapeHtml(c.id)}" ${c.id === activeChap.id ? "selected" : ""}>Cap. ${i + 1}: ${escapeHtml(c.title)}${c.status === "Borrador" ? " [Borrador]" : ""}</option>`).join("")}
+            </select>
+            <span>Progreso: ${idx + 1} / ${visibleChaps.length}</span>
+            ${state.isAdmin ? `
+              <button class="btn btn-sm" id="readerAddChapBtn">+ Capítulo</button>
+              <button class="btn btn-sm" id="readerEditChapBtn">Editar cap.</button>
+              <button class="btn btn-sm" id="readerUpChapBtn">↑</button>
+              <button class="btn btn-sm" id="readerDownChapBtn">↓</button>
+              <button class="btn btn-danger btn-sm" id="readerDelChapBtn">Eliminar cap.</button>
+            ` : ""}
+          </div>
+          <div class="chapter-nav">
+            ${prev ? `<button class="btn btn-sm" id="prevChapBtn">← Cap. anterior</button>` : `<span></span>`}
+            ${next ? `<button class="btn btn-primary btn-sm" id="nextChapBtn">Siguiente cap. →</button>` : `<span></span>`}
+          </div>`;
+      } else if (work.category === "Novela" && state.isAdmin) {
+        chapControlsHtml = `<div style="margin-bottom:1rem;"><button class="btn btn-primary btn-sm" id="readerAddChapBtn">+ Agregar primer capítulo</button></div>`;
+      }
+
+      const paragraphs = (textBody || "").split(/\n\s*\n/).filter(Boolean).map(p => `<p>${escapeHtml(p)}</p>`).join("");
+
+      $("readerArticle").innerHTML = `
+        <div class="meta-row" style="font-family:var(--font-sans);">
+          <span class="tag">${escapeHtml(work.category)}</span>
+          <span class="tag">${escapeHtml(work.genre)}</span>
+          ${activeChap && activeChap.status === "Borrador" ? `<span class="tag draft">Borrador</span>` : ""}
+        </div>
+        <h2>${escapeHtml(work.title)}</h2>
+        ${activeChap ? `<h3 style="margin:0 0 0.5rem;font-weight:500;color:var(--accent);">${escapeHtml(activeChap.title)}</h3>` : ""}
+        <div class="reader-meta">
+          <span>Lectura de ${mins} min</span>
+          ${linkedChars.length ? `· <span>Personajes: ${linkedChars.map(c => `<button class="chip" style="padding:0.1rem 0.5rem;" data-jump-char="${escapeHtml(c.id)}">${escapeHtml(c.name)}</button>`).join(" ")}</span>` : ""}
+        </div>
+        ${work.category === "Novela" ? chapControlsHtml.split('<div class="chapter-nav">')[0] : ""}
+        <div class="reader-body" id="readerBody" style="font-size:${state.fontSize}px;">
+          ${paragraphs || "<p><em>Sin contenido aún.</em></p>"}
+        </div>
+        ${work.category === "Novela" && visibleChaps.length ? `<div class="chapter-nav">${chapControlsHtml.split('<div class="chapter-nav">')[1]}` : ""}
+        <div class="rating-box">
+          <span>Calificar esta obra:</span>
+          <div id="starPicker">
+            ${[1,2,3,4,5].map(n => `<button class="star-btn ${n <= userVote ? "filled" : ""}" data-star="${n}" aria-label="${n} estrellas">★</button>`).join("")}
+          </div>
+          <span style="font-size:0.82rem;color:var(--text-muted);">Promedio: <strong id="readerAvg">${avg}</strong> (<span id="readerCount">${work.rating_count || 0}</span> votos)</span>
+        </div>
+        <div style="text-align:center;margin-top:1.5rem;font-family:var(--font-sans);display:flex;flex-direction:column;align-items:center;gap:0.65rem;">
+          <span style="font-size:0.84rem;color:var(--text-muted);">¿Te gustó la lectura?</span>
+          ${getCafecitoButtonHtml(40)}
+          <button class="btn btn-sm" id="readerDonateBtn">Otras formas de apoyar</button>
+        </div>
+      `;
+
+      $("readerOverlay").classList.add("open");
+      $("readerScroll").scrollTop = 0;
+      $("readProgress").style.width = "0%";
+
+      if ($("chapSelect")) $("chapSelect").onchange = (e) => openReader(work.id, e.target.value);
+      if ($("prevChapBtn")) $("prevChapBtn").onclick = () => {
+        const i = visibleChaps.findIndex(c => c.id === activeChap.id);
+        openReader(work.id, visibleChaps[i - 1].id);
+      };
+      if ($("nextChapBtn")) $("nextChapBtn").onclick = () => {
+        const i = visibleChaps.findIndex(c => c.id === activeChap.id);
+        openReader(work.id, visibleChaps[i + 1].id);
+      };
+      if ($("readerAddChapBtn")) $("readerAddChapBtn").onclick = () => openChapterModal(work.id);
+      if ($("readerEditChapBtn")) $("readerEditChapBtn").onclick = () => openChapterModal(work.id, activeChap.id);
+      if ($("readerUpChapBtn")) $("readerUpChapBtn").onclick = () => moveChapter(work.id, activeChap.id, -1);
+      if ($("readerDownChapBtn")) $("readerDownChapBtn").onclick = () => moveChapter(work.id, activeChap.id, 1);
+      if ($("readerDelChapBtn")) $("readerDelChapBtn").onclick = () => deleteChapter(work.id, activeChap.id);
+      if ($("readerDonateBtn")) $("readerDonateBtn").onclick = openDonateModal;
+
+      document.querySelectorAll("[data-jump-char]").forEach(btn => {
+        btn.onclick = () => {
+          closeReader();
+          state.cat = "Personajes";
+          updateFilterUI();
+          render();
+        };
+      });
+
+      document.querySelectorAll("[data-star]").forEach(btn => {
+        btn.onclick = () => submitRating(work.id, Number(btn.dataset.star));
+      });
+    }
+
+    function closeReader() {
+      $("readerOverlay").classList.remove("open");
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+
+    async function submitRating(workId, newStars) {
+      const work = state.works.find(w => w.id === workId);
+      if (!work) return;
+      const oldStars = getUserVotes()[workId] || 0;
+      setUserVote(workId, newStars);
+
+      work.rating_sum = Math.max(0, (work.rating_sum || 0) - oldStars + newStars);
+      work.rating_count = oldStars > 0 ? (work.rating_count || 1) : (work.rating_count || 0) + 1;
+
+      if (sb) {
+        try {
+          const { data, error } = await sb.rpc("submit_work_rating", {
+            target_work_id: workId,
+            new_stars: newStars,
+            old_stars: oldStars
+          });
+          if (!error && data && data[0]) {
+            work.rating_sum = Number(data[0].rating_sum);
+            work.rating_count = Number(data[0].rating_count);
+          }
+        } catch (err) {
+          console.warn("Calificación guardada solo localmente:", err);
+        }
+      }
+
+      saveLocal();
+      document.querySelectorAll("[data-star]").forEach(b => b.classList.toggle("filled", Number(b.dataset.star) <= newStars));
+      if ($("readerAvg")) $("readerAvg").textContent = (work.rating_sum / work.rating_count).toFixed(1);
+      if ($("readerCount")) $("readerCount").textContent = work.rating_count;
+      render();
+      showToast("¡Gracias por calificar!");
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportActiveWork(format) {
+      const work = state.works.find(w => w.id === state.activeWorkId);
+      if (!work) return;
+      const safeName = (work.title || "obra").toLowerCase().replace(/[^a-z0-9]+/gi, "-").replace(/(^-|-$)/g, "");
+      const chaps = (work.chapters || []).filter(c => state.isAdmin || c.status !== "Borrador");
+
+      if (format === "md") {
+        let md = `# ${work.title}\n\n- **Categoría:** ${work.category}\n- **Género:** ${work.genre}\n`;
+        if (work.synopsis) md += `- **Sinopsis:** ${work.synopsis}\n`;
+        md += `\n---\n\n`;
+        if (work.category === "Novela") {
+          chaps.forEach((c, i) => {
+            md += `## Capítulo ${i + 1}: ${c.title}${c.status === "Borrador" ? " [Borrador]" : ""}\n\n${c.body || ""}\n\n`;
+          });
+        } else {
+          md += `${work.content || ""}\n`;
+        }
+        downloadFile(`${safeName}.md`, md, "text/markdown;charset=utf-8");
+      } else {
+        const bodyHtml = work.category === "Novela"
+          ? chaps.map((c, i) => `<section><h2>Capítulo ${i + 1}: ${escapeHtml(c.title)}</h2>${(c.body || "").split(/\n\s*\n/).map(p => `<p>${escapeHtml(p)}</p>`).join("")}</section>`).join("\n")
+          : (work.content || "").split(/\n\s*\n/).map(p => `<p>${escapeHtml(p)}</p>`).join("\n");
+        const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${escapeHtml(work.title)}</title><style>body{font-family:Georgia,serif;max-width:65ch;margin:3rem auto;padding:0 1.25rem;line-height:1.7;color:#1e1e1e;}h1{font-size:2.1rem;margin-bottom:0.25rem;}h2{margin-top:2.5rem;page-break-before:always;}.meta{color:#666;font-size:0.9rem;margin-bottom:2rem;}</style></head><body><h1>${escapeHtml(work.title)}</h1><div class="meta">${escapeHtml(work.category)} · ${escapeHtml(work.genre)} · Aaron Mondejar</div>${bodyHtml}</body></html>`;
+        downloadFile(`${safeName}.html`, html, "text/html;charset=utf-8");
+      }
+      showToast(`Exportado en .${format}`);
+    }
+
+    function handleDeepLink() {
+      const hash = window.location.hash.replace(/^#/, "");
+      if (!hash) return;
+      const params = new URLSearchParams(hash);
+      const wId = params.get("work");
+      const cId = params.get("chapter");
+      if (wId && state.works.some(w => w.id === wId)) {
+        openReader(wId, cId);
+      }
+    }
+
+    async function persistWork(work) {
+      const idx = state.works.findIndex(w => w.id === work.id);
+      if (idx >= 0) state.works[idx] = work;
+      else state.works.unshift(work);
+      saveLocal();
+      if (sb && state.isAdmin && !state.isLocalAdmin) {
+        const { error } = await sb.from("works").upsert(work);
+        if (!error) { state.synced = true; updateSyncBadge(); }
+      }
+      render();
+    }
+
+    async function persistChar(ch) {
+      const idx = state.characters.findIndex(c => c.id === ch.id);
+      if (idx >= 0) state.characters[idx] = ch;
+      else state.characters.unshift(ch);
+      saveLocal();
+      if (sb && state.isAdmin && !state.isLocalAdmin) {
+        const { error } = await sb.from("characters").upsert(ch);
+        if (!error) { state.synced = true; updateSyncBadge(); }
+      }
+      render();
+    }
+
+    async function toggleArchiveWork(workId) {
+      const w = state.works.find(x => x.id === workId);
+      if (!w) return;
+      w.archived = !w.archived;
+      await persistWork(w);
+      showToast(w.archived ? "Movido a Archivados" : "Restaurado al catálogo");
+    }
+
+    async function deleteWork(workId) {
+      if (!confirm("¿Eliminar esta obra permanentemente?")) return;
+      state.works = state.works.filter(w => w.id !== workId);
+      saveLocal();
+      if (sb && state.isAdmin && !state.isLocalAdmin) {
+        await sb.from("works").delete().eq("id", workId);
+      }
+      render();
+      showToast("Obra eliminada");
+    }
+
+    async function deleteChar(charId) {
+      if (!confirm("¿Eliminar este personaje?")) return;
+      state.characters = state.characters.filter(c => c.id !== charId);
+      saveLocal();
+      if (sb && state.isAdmin && !state.isLocalAdmin) {
+        await sb.from("characters").delete().eq("id", charId);
+      }
+      render();
+      showToast("Personaje eliminado");
+    }
+
+    function openWorkModal(workId = null) {
+      const w = workId ? state.works.find(x => x.id === workId) : null;
+      state.pendingCoverData = null;
+      $("workModalTitle").textContent = w ? "Editar obra" : "Nueva obra / texto";
+      $("workId").value = w ? w.id : "";
+      $("workTitle").value = w ? w.title : "";
+      $("workCategory").value = w ? w.category : "Microcuento";
+      $("workGenre").value = w ? w.genre : "Policial";
+      $("workStatus").value = w ? w.status : "Publicado";
+      $("workArchived").value = w && w.archived ? "true" : "false";
+      $("workSynopsis").value = w ? (w.synopsis || "") : "";
+      $("workContent").value = w ? (w.content || "") : "";
+      $("workCoverUrl").value = w ? (w.cover_url || "") : "";
+      $("workCoverFile").value = "";
+      if (w && w.cover_url) {
+        $("workCoverPreview").src = w.cover_url;
+        $("workCoverPreview").classList.remove("hidden");
+      } else {
+        $("workCoverPreview").classList.add("hidden");
+      }
+      $("workContentWrap").classList.toggle("hidden", $("workCategory").value === "Novela");
+
+      const selected = new Set(w ? (w.character_ids || []) : []);
+      $("workCharChecks").innerHTML = state.characters.map(c => `
+        <label class="checkbox-pill">
+          <input type="checkbox" value="${escapeHtml(c.id)}" ${selected.has(c.id) ? "checked" : ""} />
+          <span>${escapeHtml(c.name)}</span>
+        </label>`).join("") || `<span style="font-size:0.8rem;color:var(--text-muted);">Aún no hay personajes creados.</span>`;
+
+      $("workOverlay").classList.add("open");
+    }
+
+    function openChapterModal(workId, chapterId = null) {
+      const w = state.works.find(x => x.id === workId);
+      if (!w) return;
+      const c = chapterId ? (w.chapters || []).find(x => x.id === chapterId) : null;
+      $("chapterModalTitle").textContent = c ? "Editar capítulo" : "Nuevo capítulo";
+      $("chapterWorkId").value = workId;
+      $("chapterId").value = c ? c.id : "";
+      $("chapterTitle").value = c ? c.title : "";
+      $("chapterStatus").value = c ? c.status : "Publicado";
+      $("chapterNotes").value = c ? (c.notes || "") : "";
+      $("chapterBody").value = c ? (c.body || "") : "";
+      $("chapterOverlay").classList.add("open");
+    }
+
+    async function moveChapter(workId, chapterId, dir) {
+      const w = state.works.find(x => x.id === workId);
+      if (!w) return;
+      const arr = w.chapters || [];
+      const i = arr.findIndex(c => c.id === chapterId);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= arr.length) return;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      await persistWork(w);
+      openReader(workId, chapterId);
+    }
+
+    async function deleteChapter(workId, chapterId) {
+      if (!confirm("¿Eliminar este capítulo?")) return;
+      const w = state.works.find(x => x.id === workId);
+      if (!w) return;
+      w.chapters = (w.chapters || []).filter(c => c.id !== chapterId);
+      await persistWork(w);
+      openReader(workId);
+      showToast("Capítulo eliminado");
+    }
+
+    function openCharModal(charId = null) {
+      const c = charId ? state.characters.find(x => x.id === charId) : null;
+      state.pendingAvatarData = null;
+      $("charModalTitle").textContent = c ? "Editar personaje" : "Nuevo personaje";
+      $("charId").value = c ? c.id : "";
+      $("charName").value = c ? c.name : "";
+      $("charRole").value = c ? (c.role || "") : "";
+      $("charWorkTitle").value = c ? (c.work_title || "") : "";
+      $("charSummary").value = c ? (c.summary || "") : "";
+      $("charBio").value = c ? (c.bio || "") : "";
+      $("charAvatarUrl").value = c ? (c.avatar_url || "") : "";
+      $("charAvatarFile").value = "";
+      if (c && c.avatar_url) {
+        $("charAvatarPreview").src = c.avatar_url;
+        $("charAvatarPreview").classList.remove("hidden");
+      } else {
+        $("charAvatarPreview").classList.add("hidden");
+      }
+      $("charOverlay").classList.add("open");
+    }
+
+    function openDonateModal() {
+      $("donateLinksContainer").innerHTML = APP_CONFIG.DONATE_LINKS.map(l =>
+        l.type === "cafecito"
+          ? getCafecitoButtonHtml(42)
+          : `<a class="btn btn-primary" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)}</a>`
+      ).join("");
+      $("donateOverlay").classList.add("open");
+    }
+
+    function updateFilterUI() {
+      document.querySelectorAll("#catFilters .chip").forEach(b => b.classList.toggle("active", b.dataset.cat === state.cat));
+      document.querySelectorAll("#genreFilters .chip").forEach(b => b.classList.toggle("active", b.dataset.genre === state.genre));
+    }
+
+    function setAdminState(isAdmin, email = "", isLocal = false) {
+      state.isAdmin = isAdmin;
+      state.adminEmail = email;
+      state.isLocalAdmin = isLocal;
+      $("adminBar").classList.toggle("hidden", !isAdmin);
+      $("adminEmailLabel").textContent = email;
+      render();
+    }
+
+    // Bind global UI events
+    $("yearSpan").textContent = new Date().getFullYear();
+    applyTheme(localStorage.getItem(LS_KEYS.THEME) || "dark");
+    renderFooterCafecito();
+
+    document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+      btn.onclick = () => applyTheme(btn.dataset.themeBtn);
+    });
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.onclick = () => $(btn.dataset.close).classList.remove("open");
+    });
+
+    $("brandHome
